@@ -1,6 +1,6 @@
 # Cynopta iOS SDK Distribution
 
-Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.25, build 26).
+Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.26, build 27).
 
 Flutter apps don't need this repository directly: the [`cynopta_flutter`](https://github.com/Cynopta/cynopta-flutter)
 plugin pulls it in through Swift Package Manager.
@@ -12,13 +12,13 @@ plugin pulls it in through Swift Package Manager.
 ### Step 1: Add the Package
 
 **Swift Package Manager (recommended).** In Xcode, choose **File → Add Package Dependencies…**, enter
-`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.25`, and add the **Cynopta** product to
+`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.26`, and add the **Cynopta** product to
 your app target.
 
 *(Or in a `Package.swift`):*
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.25")
+    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.26")
 ],
 targets: [
     .target(
@@ -30,7 +30,7 @@ targets: [
 
 **CocoaPods.** The SDK isn't on CocoaPods trunk; add it by URL in your `Podfile`:
 ```ruby
-pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.25/Cynopta.podspec'
+pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.26/Cynopta.podspec'
 ```
 
 ### Step 2: Add the License File (`cynopta.json`)
@@ -122,7 +122,10 @@ Called on the main thread it never blocks the UI: it skips the live device check
 ## 3. Privacy and App Review
 
 The Cynopta SDK is a fraud-prevention SDK: it tells your app how likely an action comes from a real person on a real
-phone. Everything it does is in this section; nothing in the binary can be switched on later from a server.
+phone. Everything it does is in this section; nothing in the binary can be switched on later from a server. The one
+thing Cynopta's servers decide is licensing: if your app's license is suspended or revoked, Cynopta's license server
+says so in its signed answer to the license report, and evaluations then return a blocked result (score `-1`, reason
+`LEASE_<STATUS>`) until it's active again. That stops scoring; it can't turn anything on.
 
 ### What it reads on the device
 - **How the app is used, for bot detection:** the timing, contact size and straightness of taps and swipes in your app,
@@ -135,14 +138,11 @@ phone. Everything it does is in this section; nothing in the binary can be switc
   often the app was reinstalled (the last 10 install times, in the app's own keychain).
 - **Signs of a lived-in phone** (the realness score): app sessions, battery level and charging, whether Face ID or Touch
   ID is set up (no prompt), an Apple Pay card, a paired Apple Watch (only if your app uses WatchConnectivity), Bluetooth
-  audio or car accessories, how many Wi-Fi networks the phone joins (each known only by its local address and mask),
-  and, **only if your app already has Always location permission**, how far apart the phone's locations are.
+  audio or car accessories, and how many Wi-Fi networks the phone joins (each known only by its local address and
+  mask).
 
-The SDK never asks for a permission and needs no `Info.plist` usage strings. If your app has location permission for
-its own features, the SDK uses it too: significant location changes, visits and an occasional single fix, kept on the
-device for 8 days and used only with Always permission, as one number (the 90th-percentile distance from their
-centre). Coordinates never leave the phone. Mention fraud prevention in your location purpose string, since the
-permission then serves it as well.
+The SDK never asks for a permission, needs no `Info.plist` usage strings and doesn't use location at all (it doesn't
+link Core Location), whatever permissions your app has.
 
 Raw readings are kept 8 days, touch and motion counts 30 days. `Cynopta.stop(deleteAllData: true)` deletes the SDK's
 database and saved state; the keychain's install times stay, so a reinstall can still be counted.
@@ -150,7 +150,7 @@ database and saved state; the keychain's install times stay, so a reinstall can 
 ### What it sends, and where
 | Report | To | Contents | Turned off by |
 |---|---|---|---|
-| Trust report, daily | `gateway.cynopta.com` | Trust results (score, classification, bot probability and reasons, realness score and factors, integrity verdicts, share of simulated touches), device model, iOS version, app and SDK version, license and lease status, a random per-install report ID, your bundle ID and license API key | `Cynopta.setReportingEnabled(false)`, or `"reportingMode": "DISABLED"` in `cynopta.json` |
+| Trust report, daily | `gateway.cynopta.com` (the path and JSON key still say "microsegments", a legacy name on Cynopta's server) | Trust results (score, classification, bot probability and reasons, realness score and factors, integrity verdicts, share of simulated touches), device model, iOS version, app and SDK version, license and lease status, a random per-install report ID, your bundle ID and license API key | `Cynopta.setReportingEnabled(false)`, or `"reportingMode": "DISABLED"` in `cynopta.json` |
 | License report | `license.cynopta.com` | Bundle ID, app and SDK version, whether it's a debug build or Simulator, daily evaluation counts, license IDs | Not optional (licensing) |
 | Crash and error reports | Sentry (EU) | Crashes inside the SDK, SDK error types, device model, iOS, app and SDK version | `com.cynopta.enable_crash_reports` = `false` in `Info.plist`, or `"enableCrashReports": false` in `cynopta.json` |
 
@@ -159,8 +159,8 @@ for advertising.
 
 ### What it never does
 No installed-app detection (`canOpenURL`), no advertising identifier, no tracking, no permission prompts, no remote
-configuration, downloaded code or push commands, no network names (SSID), no contacts, photos or keystrokes, no
-location data leaving the phone.
+configuration, downloaded code or push commands, no location, no network names (SSID), no contacts, photos or
+keystrokes.
 
 ### App Store Connect: App Privacy
 Each framework ships a privacy manifest (`PrivacyInfo.xcprivacy`). For the data the SDK sends, answer:
@@ -172,8 +172,8 @@ Each framework ships a privacy manifest (`PrivacyInfo.xcprivacy`). For the data 
 | Diagnostics → Crash Data, Other Diagnostic Data | No | No | App Functionality |
 | Other Data (fraud-risk results) | No | No | App Functionality |
 
-Apple counts fraud prevention and security as App Functionality. Location isn't collected in Apple's sense, because it
-never leaves the device. If your app links these reports to an account on your own servers, answer "Linked" there.
+Apple counts fraud prevention and security as App Functionality. If your app links these reports to an account on
+your own servers, answer "Linked" there.
 
 ### Notes for Review
 You can adapt this paragraph for App Store Connect → App Review Information → Notes:
@@ -181,10 +181,10 @@ You can adapt this paragraph for App Store Connect → App Review Information �
 > This app uses the Cynopta SDK for fraud prevention. When the user performs a sensitive action, the SDK scores on the
 > device how likely it is that a real person on a real iPhone is acting: it looks at how taps and swipes are made,
 > device integrity (jailbreak, debugger, hooking, automation tools) and general device use (app sessions, battery,
-> accessories, and location spread only when the app already has Always location permission). The SDK asks for no
-> permissions, doesn't detect installed apps, has no remote configuration or downloadable code, and sends no location
-> data. It sends a daily summary of the trust results to Cynopta (can be turned off), a licensing report, and crash
-> reports.
+> Bluetooth accessories, how many Wi-Fi networks the phone joins). The SDK asks for no permissions, doesn't use
+> location, doesn't detect installed apps, and has no remote configuration or downloadable code; Cynopta's server can
+> only suspend scoring for an unlicensed app. It sends a daily summary of the trust results to Cynopta (can be turned
+> off; its endpoint keeps the legacy name "microsegments"), a licensing report, and crash reports.
 
 ---
 
@@ -195,10 +195,10 @@ Copy and paste this prompt directly into your AI coding assistant:
 ````markdown
 Integrate the Cynopta iOS SDK into this project:
 
-1. Add the Swift package https://github.com/Cynopta/ios-sdk-dist at exact version 1.0.25 and link its
-   "Cynopta" product to the app target. (In a Package.swift: `.package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.25")`
+1. Add the Swift package https://github.com/Cynopta/ios-sdk-dist at exact version 1.0.26 and link its
+   "Cynopta" product to the app target. (In a Package.swift: `.package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.26")`
    and `.product(name: "Cynopta", package: "ios-sdk-dist")`. In a CocoaPods project instead:
-   `pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.25/Cynopta.podspec'`, then `pod install`.)
+   `pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.26/Cynopta.podspec'`, then `pod install`.)
 
 2. Validate that `cynopta.json` exists in the project and is a member of the app target, so it is copied into the
    app bundle (this file should already be downloaded for iOS from the Cynopta Portal by the developer; if missing,
