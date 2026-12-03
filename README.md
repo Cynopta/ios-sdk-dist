@@ -1,6 +1,6 @@
 # Cynopta iOS SDK Distribution
 
-Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.27, build 28).
+Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.28, build 29).
 
 Flutter apps don't need this repository directly: the [`cynopta_flutter`](https://github.com/Cynopta/cynopta-flutter)
 plugin pulls it in through Swift Package Manager.
@@ -12,13 +12,13 @@ plugin pulls it in through Swift Package Manager.
 ### Step 1: Add the Package
 
 **Swift Package Manager (recommended).** In Xcode, choose **File → Add Package Dependencies…**, enter
-`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.27`, and add the **Cynopta** product to
+`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.28`, and add the **Cynopta** product to
 your app target.
 
 *(Or in a `Package.swift`):*
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.27")
+    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.28")
 ],
 targets: [
     .target(
@@ -30,7 +30,7 @@ targets: [
 
 **CocoaPods.** The SDK isn't on CocoaPods trunk; add it by URL in your `Podfile`:
 ```ruby
-pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.27/Cynopta.podspec'
+pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.28/Cynopta.podspec'
 ```
 
 ### Step 2: Add the License File (`cynopta.json`)
@@ -187,10 +187,10 @@ Copy and paste this prompt directly into your AI coding assistant:
 ````markdown
 Integrate the Cynopta iOS SDK into this project:
 
-1. Add the Swift package https://github.com/Cynopta/ios-sdk-dist at exact version 1.0.27 and link its
-   "Cynopta" product to the app target. (In a Package.swift: `.package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.27")`
+1. Add the Swift package https://github.com/Cynopta/ios-sdk-dist at exact version 1.0.28 and link its
+   "Cynopta" product to the app target. (In a Package.swift: `.package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.28")`
    and `.product(name: "Cynopta", package: "ios-sdk-dist")`. In a CocoaPods project instead:
-   `pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.27/Cynopta.podspec'`, then `pod install`.)
+   `pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.28/Cynopta.podspec'`, then `pod install`.)
 
 2. Validate that `cynopta.json` exists in the project and is a member of the app target, so it is copied into the
    app bundle (this file should already be downloaded for iOS from the Cynopta Portal by the developer; if missing,
