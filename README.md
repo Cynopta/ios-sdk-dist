@@ -1,6 +1,6 @@
 # Cynopta iOS SDK Distribution
 
-Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.26, build 27).
+Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.27, build 28).
 
 Flutter apps don't need this repository directly: the [`cynopta_flutter`](https://github.com/Cynopta/cynopta-flutter)
 plugin pulls it in through Swift Package Manager.
@@ -12,13 +12,13 @@ plugin pulls it in through Swift Package Manager.
 ### Step 1: Add the Package
 
 **Swift Package Manager (recommended).** In Xcode, choose **File → Add Package Dependencies…**, enter
-`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.26`, and add the **Cynopta** product to
+`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.27`, and add the **Cynopta** product to
 your app target.
 
 *(Or in a `Package.swift`):*
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.26")
+    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.27")
 ],
 targets: [
     .target(
@@ -30,7 +30,7 @@ targets: [
 
 **CocoaPods.** The SDK isn't on CocoaPods trunk; add it by URL in your `Podfile`:
 ```ruby
-pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.26/Cynopta.podspec'
+pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.27/Cynopta.podspec'
 ```
 
 ### Step 2: Add the License File (`cynopta.json`)
@@ -49,20 +49,8 @@ It doesn't start if `cynopta.json` sets `"autoStart": false` or the app called `
 `Cynopta.start()`, across launches, as on Android. Set `"autoStart": false` if your app should start the SDK itself
 later, for example after a consent screen, and call `Cynopta.start()` then.
 
-**Optional, background refresh:** to let the SDK refresh in the background, add `com.cynopta.sdk.refresh` to
-`BGTaskSchedulerPermittedIdentifiers` and `processing` to `UIBackgroundModes` in your `Info.plist`, and call
-`Cynopta.autoStart()` in `application(_:didFinishLaunchingWithOptions:)`. iOS only accepts the background task while the
-app is still launching, which the automatic start comes just too late for:
-
-```swift
-import CynoptaAppKit
-
-func application(_ application: UIApplication,
-                 didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-    Cynopta.autoStart()
-    return true
-}
-```
+The SDK only works while your app runs: it never schedules background tasks or asks iOS to wake your app, so it
+needs no `UIBackgroundModes` or `BGTaskSchedulerPermittedIdentifiers` entries.
 
 No permission prompts are needed.
 
@@ -101,7 +89,7 @@ let evaluation = Cynopta.evaluateActionTrustSync("CHECKOUT_SUBMIT")
 let score: Double = evaluation.score // 0.00 (untrusted) to 1.00 (verified human), -1.00 when inactive
 ```
 
-Called on the main thread it never blocks the UI: it skips the live device checks and uses the last background sample.
+Called on the main thread it never blocks the UI: it skips the live device checks and uses the last device sample.
 
 ### Objective-C
 ```objc
@@ -144,8 +132,11 @@ says so in its signed answer to the license report, and evaluations then return 
 The SDK never asks for a permission, needs no `Info.plist` usage strings and doesn't use location at all (it doesn't
 link Core Location), whatever permissions your app has.
 
-Raw readings are kept 8 days, touch and motion counts 30 days. `Cynopta.stop(deleteAllData: true)` deletes the SDK's
-database and saved state; the keychain's install times stay, so a reinstall can still be counted.
+Raw readings are kept 8 days, touch and motion counts 30 days. None of it goes into device backups: the database
+(`Library/Application Support/com.cynopta.sdk/`) and the SDK's saved state, including its random installation ID
+(`…/com.cynopta.sdk.state/`), are excluded from iCloud and computer backups, and the install times in your app's
+keychain are "this device only", so they never move to another phone. `Cynopta.stop(deleteAllData: true)` deletes the
+SDK's database and saved state; the keychain's install times stay, so a reinstall can still be counted.
 
 ### What it sends, and where
 | Report | To | Contents | Turned off by |
@@ -159,8 +150,8 @@ for advertising.
 
 ### What it never does
 No installed-app detection (`canOpenURL`), no advertising identifier, no tracking, no permission prompts, no remote
-configuration, downloaded code or push commands, no location, no network names (SSID), no contacts, photos or
-keystrokes.
+configuration, downloaded code or push commands, no location, no background tasks or wake-ups, no network names
+(SSID), no contacts, photos or keystrokes, nothing in device backups.
 
 ### App Store Connect: App Privacy
 Each framework ships a privacy manifest (`PrivacyInfo.xcprivacy`). For the data the SDK sends, answer:
@@ -182,7 +173,8 @@ You can adapt this paragraph for App Store Connect → App Review Information �
 > device how likely it is that a real person on a real iPhone is acting: it looks at how taps and swipes are made,
 > device integrity (jailbreak, debugger, hooking, automation tools) and general device use (app sessions, battery,
 > Bluetooth accessories, how many Wi-Fi networks the phone joins). The SDK asks for no permissions, doesn't use
-> location, doesn't detect installed apps, and has no remote configuration or downloadable code; Cynopta's server can
+> location, doesn't run in the background or keep anything in device backups, doesn't detect installed apps, and has
+> no remote configuration or downloadable code; Cynopta's server can
 > only suspend scoring for an unlicensed app. It sends a daily summary of the trust results to Cynopta (can be turned
 > off; its endpoint keeps the legacy name "microsegments"), a licensing report, and crash reports.
 
@@ -195,10 +187,10 @@ Copy and paste this prompt directly into your AI coding assistant:
 ````markdown
 Integrate the Cynopta iOS SDK into this project:
 
-1. Add the Swift package https://github.com/Cynopta/ios-sdk-dist at exact version 1.0.26 and link its
-   "Cynopta" product to the app target. (In a Package.swift: `.package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.26")`
+1. Add the Swift package https://github.com/Cynopta/ios-sdk-dist at exact version 1.0.27 and link its
+   "Cynopta" product to the app target. (In a Package.swift: `.package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.27")`
    and `.product(name: "Cynopta", package: "ios-sdk-dist")`. In a CocoaPods project instead:
-   `pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.26/Cynopta.podspec'`, then `pod install`.)
+   `pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.27/Cynopta.podspec'`, then `pod install`.)
 
 2. Validate that `cynopta.json` exists in the project and is a member of the app target, so it is copied into the
    app bundle (this file should already be downloaded for iOS from the Cynopta Portal by the developer; if missing,

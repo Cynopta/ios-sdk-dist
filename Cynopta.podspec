@@ -1,14 +1,14 @@
 #
-# Cynopta iOS SDK 1.0.26 (build 27) for native apps that use CocoaPods. Not on CocoaPods trunk (read-only
+# Cynopta iOS SDK 1.0.27 (build 28) for native apps that use CocoaPods. Not on CocoaPods trunk (read-only
 # from 2 December 2026): add it by URL,
-#   pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.26/Cynopta.podspec'
+#   pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.27/Cynopta.podspec'
 # Flutter apps use the cynopta_flutter plugin, which takes the SDK through Swift Package Manager instead.
 # Written by build/scripts/publish_dist.sh in Cynopta/ios_sdk from build/dist/Cynopta.podspec.template; don't edit it
 # here.
 #
 Pod::Spec.new do |s|
   s.name                = 'Cynopta'
-  s.version             = '1.0.26'
+  s.version             = '1.0.27'
   s.summary             = 'Cynopta iOS SDK: on-device trust and bot detection.'
   s.homepage            = 'https://github.com/Cynopta/ios-sdk-dist'
   s.license             = {
@@ -19,8 +19,8 @@ Pod::Spec.new do |s|
   s.author              = { 'Cynopta Ltd' => 'https://cynopta.com' }
   s.platform            = :ios, '12.0'
   s.source              = {
-    :http => 'https://github.com/Cynopta/ios-sdk-dist/releases/download/1.0.26/Cynopta-1.0.26-cocoapods.zip',
-    :sha256 => '2ac911976ea8d9c0d8556c750a73bfd56c50f29750a8bead82f400d390a5d180'
+    :http => 'https://github.com/Cynopta/ios-sdk-dist/releases/download/1.0.27/Cynopta-1.0.27-cocoapods.zip',
+    :sha256 => '3f635179a964c0ce7ef83cd435d83e1e22574ef91d087215402ccf392a17820e'
   }
   s.vendored_frameworks = 'CynoptaKit.xcframework', 'CynoptaMetricsKit.xcframework',
                           'CynoptaReportKit.xcframework', 'CynoptaAppKit.xcframework'
