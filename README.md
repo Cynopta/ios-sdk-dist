@@ -1,6 +1,6 @@
 # Cynopta iOS SDK Distribution
 
-Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.29, build 30).
+Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.30, build 31).
 
 **Requirements:** iOS 12.0 or later, Xcode 26.4 or later.
 
@@ -15,13 +15,13 @@ names the first one.
 ### Step 1: Add the Package
 
 **Swift Package Manager (recommended).** In Xcode, choose **File → Add Package Dependencies…**, enter
-`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.29`, and add the **Cynopta** product to
+`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.30`, and add the **Cynopta** product to
 your app target.
 
 *(Or in a `Package.swift`):*
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.29")
+    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.30")
 ],
 targets: [
     .target(
@@ -33,7 +33,7 @@ targets: [
 
 **CocoaPods.** The SDK isn't on CocoaPods trunk; add it by URL in your `Podfile`:
 ```ruby
-pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.29/Cynopta.podspec'
+pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.30/Cynopta.podspec'
 ```
 
 ### Step 2: Add the License File (`cynopta.json`)
@@ -68,7 +68,7 @@ No permission prompts are needed.
    ```bash
    xcrun simctl spawn booted log show --last 5m --predicate 'subsystem == "com.cynopta.sdk"'
    ```
-   - `Cynopta SDK 1.0.29 started for <bundle ID>: license authorized.` means the SDK is running and licensed.
+   - `Cynopta SDK 1.0.30 started for <bundle ID>: license authorized.` means the SDK is running and licensed.
    - `…but trust evaluations are blocked (UNAUTHORIZED_LICENSE, score -1). <status>: <reason>.` names what's wrong
      with the license, for example `PackageMismatch` when it doesn't list your bundle ID.
    - `Check the file: …` means `cynopta.json` was made for another platform or another app: download the iOS one for
@@ -236,9 +236,9 @@ Docs: https://github.com/Cynopta/ios-sdk-dist
    source folder and a member of the app target (Copy Bundle Resources). If it's missing, stop and ask me to
    add it. Do not rename, edit or print the file.
 
-3. Add the Swift package https://github.com/Cynopta/ios-sdk-dist with Exact Version 1.0.29, and add its
+3. Add the Swift package https://github.com/Cynopta/ios-sdk-dist with Exact Version 1.0.30, and add its
    product Cynopta to the app target. If the project uses CocoaPods instead, add
-   pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.29/Cynopta.podspec'
+   pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.30/Cynopta.podspec'
    to the app target, run pod install, and from then on build the .xcworkspace. If you cannot edit the Xcode
    project safely, stop and ask me to add the package in Xcode (File > Add Package Dependencies).
    The SDK starts by itself: add no start code, no Info.plist keys, no permissions or usage strings.
