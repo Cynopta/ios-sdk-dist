@@ -1,9 +1,12 @@
 # Cynopta iOS SDK Distribution
 
-Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.28, build 29).
+Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.29, build 30).
+
+**Requirements:** iOS 12.0 or later, Xcode 26.4 or later.
 
 Flutter apps don't need this repository directly: the [`cynopta_flutter`](https://github.com/Cynopta/cynopta-flutter)
-plugin pulls it in through Swift Package Manager.
+plugin pulls it in through Swift Package Manager. Use a plugin release whose README covers iOS; its install section
+names the first one.
 
 ---
 
@@ -12,13 +15,13 @@ plugin pulls it in through Swift Package Manager.
 ### Step 1: Add the Package
 
 **Swift Package Manager (recommended).** In Xcode, choose **File → Add Package Dependencies…**, enter
-`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.28`, and add the **Cynopta** product to
+`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.29`, and add the **Cynopta** product to
 your app target.
 
 *(Or in a `Package.swift`):*
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.28")
+    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.29")
 ],
 targets: [
     .target(
@@ -30,7 +33,7 @@ targets: [
 
 **CocoaPods.** The SDK isn't on CocoaPods trunk; add it by URL in your `Podfile`:
 ```ruby
-pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.28/Cynopta.podspec'
+pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.29/Cynopta.podspec'
 ```
 
 ### Step 2: Add the License File (`cynopta.json`)
@@ -40,6 +43,10 @@ the app bundle (Xcode: drag it into the project and tick your app target; it the
 
 The license must list your app's bundle ID. An Android app's `cynopta.json` doesn't work on iOS: the API key is checked
 per platform.
+
+Without a valid license the SDK still starts and sends its license report, so Cynopta's setup page can show what's
+wrong, but every evaluation returns a blocked result: score `-1`, classification `UNAUTHORIZED_LICENSE`. (Android's
+SDK doesn't start at all in that case.)
 
 ### Step 3: Automatic Initialization (Zero Code Changes)
 The Cynopta SDK starts automatically when your app finishes launching. You don't need to add any code, in UIKit and
@@ -53,6 +60,37 @@ The SDK only works while your app runs: it never schedules background tasks or a
 needs no `UIBackgroundModes` or `BGTaskSchedulerPermittedIdentifiers` entries.
 
 No permission prompts are needed.
+
+### Step 4: Verify Your Integration
+1. **Run the app** on the Simulator or an iPhone.
+2. **Find the SDK's start line** in Xcode's console, or in Console.app filtered to subsystem `com.cynopta.sdk`. From
+   Terminal, for the Simulator:
+   ```bash
+   xcrun simctl spawn booted log show --last 5m --predicate 'subsystem == "com.cynopta.sdk"'
+   ```
+   - `Cynopta SDK 1.0.29 started for <bundle ID>: license authorized.` means the SDK is running and licensed.
+   - `…but trust evaluations are blocked (UNAUTHORIZED_LICENSE, score -1). <status>: <reason>.` names what's wrong
+     with the license, for example `PackageMismatch` when it doesn't list your bundle ID.
+   - `Check the file: …` means `cynopta.json` was made for another platform or another app: download the iOS one for
+     this bundle ID.
+3. **In code,** `Cynopta.getLicenseResult()` returns the same status and reason, and `Cynopta.isAuthorized()` is `true`
+   once the license is valid.
+4. **On Cynopta's setup page,** the app shows as connected once its first license report arrives.
+
+On the Simulator, or with Xcode's debugger attached, a trust score of `0` is expected: the SDK treats both as signs of
+automation or tampering. Real scores need an iPhone, with the app started from the home screen.
+
+### What `cynopta.json` Can Set
+| Key | Meaning |
+|---|---|
+| `license` | The signed license (also read from `license.token`, `license.licenseToken` or a top-level `token`, as on Android) |
+| `apiKey` | Your app's key for Cynopta's reports |
+| `reportingMode` or `enableReporting` | `FULL`, `BOT_ONLY`, `DISABLED`, or `true` / `false` |
+| `autoStart` or `enableAutoStart` | `false` to start the SDK yourself with `Cynopta.start()` |
+| `enableCrashReports`, `sentryDsn` | Whether and where SDK crash reports go |
+| `platform`, `package` | Written by the setup page; the start line warns when they don't match this app |
+
+Android-only keys (`reportBaseUrl`, `sdk_key`, `reportApiKey`, `clientName`, `sentry_dsn`) are ignored on iOS.
 
 ---
 
@@ -182,27 +220,42 @@ You can adapt this paragraph for App Store Connect → App Review Information �
 
 ## 4. Automatic Integration with AI Agents (Cursor, Antigravity, Copilot, Claude)
 
-Copy and paste this prompt directly into your AI coding assistant:
+Cynopta's setup page gives you a prompt with your app's license link already in it: use that one if you have it. This
+one assumes you have downloaded `cynopta.json` for iOS yourself. Copy and paste it into your AI coding assistant:
 
 ````markdown
-Integrate the Cynopta iOS SDK into this project:
+Integrate the Cynopta iOS SDK into this iOS app. Work only on the app target.
+Docs: https://github.com/Cynopta/ios-sdk-dist
 
-1. Add the Swift package https://github.com/Cynopta/ios-sdk-dist at exact version 1.0.28 and link its
-   "Cynopta" product to the app target. (In a Package.swift: `.package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.28")`
-   and `.product(name: "Cynopta", package: "ios-sdk-dist")`. In a CocoaPods project instead:
-   `pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.28/Cynopta.podspec'`, then `pod install`.)
+1. Read the app's bundle ID: PRODUCT_BUNDLE_IDENTIFIER of the app target in the Release configuration
+   (xcodebuild -showBuildSettings). Use the app target, not an extension, widget or test target.
+   If this is a Flutter app (pubspec.yaml exists), stop: it needs the cynopta_flutter plugin instead
+   (https://github.com/Cynopta/cynopta-flutter). For React Native, Unity or anything else, stop and tell me.
 
-2. Validate that `cynopta.json` exists in the project and is a member of the app target, so it is copied into the
-   app bundle (this file should already be downloaded for iOS from the Cynopta Portal by the developer; if missing,
-   prompt the developer to add it before proceeding).
+2. Check that cynopta.json, downloaded for iOS and this bundle ID from Cynopta's setup page, is in the app's
+   source folder and a member of the app target (Copy Bundle Resources). If it's missing, stop and ask me to
+   add it. Do not rename, edit or print the file.
 
-3. No startup code is needed: the SDK starts itself when the app finishes launching.
+3. Add the Swift package https://github.com/Cynopta/ios-sdk-dist with Exact Version 1.0.29, and add its
+   product Cynopta to the app target. If the project uses CocoaPods instead, add
+   pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.29/Cynopta.podspec'
+   to the app target, run pod install, and from then on build the .xcworkspace. If you cannot edit the Xcode
+   project safely, stop and ask me to add the package in Xcode (File > Add Package Dependencies).
+   The SDK starts by itself: add no start code, no Info.plist keys, no permissions or usage strings.
+   Requirements: iOS 12.0+, Xcode 26.4+.
 
-4. Build and launch the app on a simulator or device to verify integration, for example:
-   ```bash
-   xcodebuild -scheme <YOUR_SCHEME> -destination 'platform=iOS Simulator,name=<SIMULATOR>' build
-   ```
-   Confirm the build succeeds cleanly and the app launches without errors.
+4. Build and list the files you changed:
+     xcodebuild -scheme <scheme> -destination 'generic/platform=iOS Simulator' build
+   Confirm the built .app contains cynopta.json and Frameworks/CynoptaKit.framework.
+
+5. Run the app on the iOS Simulator (xcrun simctl boot "<simulator>", xcrun simctl install booted <path to
+   .app>, xcrun simctl launch booted <bundleId>), then read the SDK's start line:
+     xcrun simctl spawn booted log show --last 5m --predicate 'subsystem == "com.cynopta.sdk"'
+   "license authorized" means it's done. If it says evaluations are blocked, or "Check the file", tell me
+   what it says. A trust score of 0 on the Simulator is expected; do not try to fix it.
+
+6. Tell me what's left for me: the App Privacy answers and the Notes for Review from this README's
+   "Privacy and App Review" section.
 ````
 
 ---
@@ -210,6 +263,7 @@ Integrate the Cynopta iOS SDK into this project:
 ## Technical Details
 
 - **Minimum iOS:** 12.0
+- **Minimum Xcode:** 26.4 (the SDK is built with Xcode 26.4.1 and Swift 6.3; older Xcode versions aren't tested)
 - **Architectures:** `arm64` (device), `arm64` and `x86_64` (Simulator)
 - **Frameworks:** `CynoptaKit`, `CynoptaMetricsKit`, `CynoptaReportKit`, `CynoptaAppKit`
   (dynamic xcframeworks; each carries its `NOTICE` and privacy manifest)
