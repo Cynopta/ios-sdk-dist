@@ -2,11 +2,11 @@
 
 import PackageDescription
 
-// Cynopta iOS SDK 1.0.30 (build 31): the four binary xcframeworks attached to this version's GitHub
+// Cynopta iOS SDK 1.0.31 (build 32): the four binary xcframeworks attached to this version's GitHub
 // release. Written by build/scripts/publish_dist.sh in Cynopta/ios_sdk from build/dist/Package.swift.template;
 // don't edit it here.
 
-let releaseURL = "https://github.com/Cynopta/ios-sdk-dist/releases/download/1.0.30"
+let releaseURL = "https://github.com/Cynopta/ios-sdk-dist/releases/download/1.0.31"
 
 let package = Package(
     name: "Cynopta",
@@ -23,22 +23,22 @@ let package = Package(
         .binaryTarget(
             name: "CynoptaKit",
             url: "\(releaseURL)/CynoptaKit.xcframework.zip",
-            checksum: "e3dfa5a6a6bbe4fff772d0c9d5d2383adc88f1463b3c9d51cc140c79b79bf0d2"
+            checksum: "f9cd986eadb6ba002a32d0aebe788ecc84c21dc1241bb24dde71d93938d51172"
         ),
         .binaryTarget(
             name: "CynoptaMetricsKit",
             url: "\(releaseURL)/CynoptaMetricsKit.xcframework.zip",
-            checksum: "aa961b8bd23e464c9509cbf3876bad317f1f8deeae921ee522f00baef8140be2"
+            checksum: "44e479bc7a4f1e166a772e59e2b8a6842b7c7d4379ca224b60130cfb9e3791dc"
         ),
         .binaryTarget(
             name: "CynoptaReportKit",
             url: "\(releaseURL)/CynoptaReportKit.xcframework.zip",
-            checksum: "74fe50620c2f96f13f5c2e124cacdf4f23cf19d7a32ed8b2f04cbf68666f3c63"
+            checksum: "fc95c35c20b486ad3e2177f1d4270a72b18b50beb5abaf5e35f9f2916cf79320"
         ),
         .binaryTarget(
             name: "CynoptaAppKit",
             url: "\(releaseURL)/CynoptaAppKit.xcframework.zip",
-            checksum: "1cfa2651464ebc6742d8c57055ad480d5e9e8ed79c9f43e7769bd443602f59ed"
+            checksum: "00a7cbbf95ecf644be49d1af8b6ae9a39541f82651492f5ee7aab4e4cee1d6f3"
         )
     ]
 )

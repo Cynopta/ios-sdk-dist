@@ -1,12 +1,13 @@
 # Cynopta iOS SDK Distribution
 
-Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.30, build 31).
+Official binary distribution repository for the **Cynopta iOS SDK** (version 1.0.31, build 32).
 
 **Requirements:** iOS 12.0 or later, Xcode 26.4 or later.
 
-Flutter apps don't need this repository directly: the [`cynopta_flutter`](https://github.com/Cynopta/cynopta-flutter)
-plugin pulls it in through Swift Package Manager. Use a plugin release whose README covers iOS; its install section
-names the first one.
+Flutter and React Native apps don't need this repository directly: the
+[`cynopta_flutter`](https://github.com/Cynopta/cynopta-flutter) plugin pulls it in through Swift Package Manager, and
+[`@cynopta/react-native`](https://github.com/Cynopta/cynopta-react-native) downloads this repository's CocoaPods zip
+at `pod install`. Use a plugin release whose README covers iOS; its install section names the first one.
 
 ---
 
@@ -15,13 +16,13 @@ names the first one.
 ### Step 1: Add the Package
 
 **Swift Package Manager (recommended).** In Xcode, choose **File → Add Package Dependencies…**, enter
-`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.30`, and add the **Cynopta** product to
+`https://github.com/Cynopta/ios-sdk-dist`, pick **Exact Version** `1.0.31`, and add the **Cynopta** product to
 your app target.
 
 *(Or in a `Package.swift`):*
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.30")
+    .package(url: "https://github.com/Cynopta/ios-sdk-dist", exact: "1.0.31")
 ],
 targets: [
     .target(
@@ -33,7 +34,7 @@ targets: [
 
 **CocoaPods.** The SDK isn't on CocoaPods trunk; add it by URL in your `Podfile`:
 ```ruby
-pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.30/Cynopta.podspec'
+pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.31/Cynopta.podspec'
 ```
 
 ### Step 2: Add the License File (`cynopta.json`)
@@ -68,7 +69,7 @@ No permission prompts are needed.
    ```bash
    xcrun simctl spawn booted log show --last 5m --predicate 'subsystem == "com.cynopta.sdk"'
    ```
-   - `Cynopta SDK 1.0.30 started for <bundle ID>: license authorized.` means the SDK is running and licensed.
+   - `Cynopta SDK 1.0.31 started for <bundle ID>: license authorized.` means the SDK is running and licensed.
    - `…but trust evaluations are blocked (UNAUTHORIZED_LICENSE, score -1). <status>: <reason>.` names what's wrong
      with the license, for example `PackageMismatch` when it doesn't list your bundle ID.
    - `Check the file: …` means `cynopta.json` was made for another platform or another app: download the iOS one for
@@ -230,15 +231,18 @@ Docs: https://github.com/Cynopta/ios-sdk-dist
 1. Read the app's bundle ID: PRODUCT_BUNDLE_IDENTIFIER of the app target in the Release configuration
    (xcodebuild -showBuildSettings). Use the app target, not an extension, widget or test target.
    If this is a Flutter app (pubspec.yaml exists), stop: it needs the cynopta_flutter plugin instead
-   (https://github.com/Cynopta/cynopta-flutter). For React Native, Unity or anything else, stop and tell me.
+   (https://github.com/Cynopta/cynopta-flutter). If it is a React Native app (package.json depends on
+   react-native), stop: it needs the @cynopta/react-native package instead
+   (https://github.com/Cynopta/cynopta-react-native), in a release whose README covers iOS (older releases are
+   Android only and don't score on iOS). For Unity or anything else, stop and tell me.
 
 2. Check that cynopta.json, downloaded for iOS and this bundle ID from Cynopta's setup page, is in the app's
    source folder and a member of the app target (Copy Bundle Resources). If it's missing, stop and ask me to
    add it. Do not rename, edit or print the file.
 
-3. Add the Swift package https://github.com/Cynopta/ios-sdk-dist with Exact Version 1.0.30, and add its
+3. Add the Swift package https://github.com/Cynopta/ios-sdk-dist with Exact Version 1.0.31, and add its
    product Cynopta to the app target. If the project uses CocoaPods instead, add
-   pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.30/Cynopta.podspec'
+   pod 'Cynopta', :podspec => 'https://raw.githubusercontent.com/Cynopta/ios-sdk-dist/1.0.31/Cynopta.podspec'
    to the app target, run pod install, and from then on build the .xcworkspace. If you cannot edit the Xcode
    project safely, stop and ask me to add the package in Xcode (File > Add Package Dependencies).
    The SDK starts by itself: add no start code, no Info.plist keys, no permissions or usage strings.
